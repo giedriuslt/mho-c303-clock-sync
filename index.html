@@ -15,7 +15,7 @@
   <input type="number" id="zone" name="zone" min="-12" max="14" value="0"><br>
   <label for="30minOffset">Add 30min offset:</label>
   <input type="checkbox" id="30minOffset" name="30minOffset"><br>
-  <button onclick="updateTime()">Update time</button>
+  <button onclick="updateTime(event)">Update time</button>
 </fieldset>
 
 <fieldset>
@@ -24,7 +24,7 @@
   <label for="c">C</label><br>
   <input type="radio" id="f" name="unit" value="1">
   <label for="f">F</label><br>
-  <button onclick="updateUnit()">Update units</button>
+  <button onclick="updateUnit(event)">Update units</button>
 </fieldset>
 
 <fieldset>
@@ -33,7 +33,7 @@
   <label for="time_mode">Primary time</label><br>
   <input type="radio" id="temp_mode" name="mode" value="2">
   <label for="temp_mode">Primary temp</label><br>
-  <button onclick="updateMode()">Update mode</button>
+  <button onclick="updateMode(event)">Update mode</button>
 </fieldset>
 
 <fieldset>
@@ -42,21 +42,21 @@
   <label for="alarm_off">Off</label><br>
   <input type="radio" id="alarm_on" name="alarm" value="1">
   <label for="alarm_on">On</label><br>
-  <button onclick="updateAlarm()">Update alarm</button>
+  <button onclick="updateAlarm(event)">Update alarm</button>
 </fieldset>
 
 <fieldset>
   <legend>Battery level:</legend>
-  <button onclick="readBattery()">Read battery level</button>
+  <button onclick="readBattery(event)">Read battery level</button>
 </fieldset>
 
 <fieldset>
   <legend>Enviroment data:</legend>
   <div id="env_data"></div>
-  <button onclick="readEnv()">Read</button>
+  <button onclick="readEnv(event)">Read</button>
 </fieldset>
 
-<fieldset>
+<fieldset id="log-fieldset">
   <legend>Console:</legend>
   <div id="console"></div>
 </fieldset>
@@ -92,7 +92,8 @@ function setTimeZone() {
   document.getElementById('zone').value = -(parseInt(offset/60));
 }
 
-function updateTime() {
+function updateTime(event) {
+  moveLog(event);
   getCharecteristics(TIME_SERVICE, TIME)
     .then(function (characteristic) {
 	  log('Writting time value...')
@@ -106,7 +107,8 @@ function updateTime() {
     });
 }
 
-function updateUnit() {
+function updateUnit(event) {
+  moveLog(event);
   let unitValue = parseInt(document.querySelector('input[name="unit"]:checked').value);
 
   let charPromise = getCharecteristics(TIME_SERVICE, UNIT);
@@ -129,7 +131,8 @@ function updateUnit() {
     });
 }
 
-function updateAlarm() {
+function updateAlarm(event) {
+  moveLog(event);
   let unitValue = parseInt(document.querySelector('input[name="alarm"]:checked').value);
 
   let charPromise = getCharecteristics(TIME_SERVICE, ALARM);
@@ -151,7 +154,8 @@ function updateAlarm() {
     });
 }
 
-function updateMode() {
+function updateMode(event) {
+  moveLog(event);
   let unitValue = parseInt(document.querySelector('input[name="mode"]:checked').value);
 
   let charPromise = getCharecteristics(TIME_SERVICE, MODE);
@@ -174,8 +178,8 @@ function updateMode() {
     });
 }
 
-function readBattery() {
-
+function readBattery(event) {
+  moveLog(event);
   let charPromise = getCharecteristics(TIME_SERVICE, BATT);
 
   let readPromise = charPromise.then(c=>c.readValue());
@@ -189,8 +193,8 @@ function readBattery() {
 }
 
 var myCharacteristic;
-function readEnv() {
-  
+function readEnv(event) {
+  moveLog(event);
   let stop = null;
   if (myCharacteristic == null)
   {
@@ -218,7 +222,7 @@ function readEnv() {
   });
 }
 
-function handleNotifications(event) {
+function handleNotifications() {
   let value = event.target.value;
   let temp = value.getUint16(0, true);
   let hum = value.getUint8(2)
@@ -279,6 +283,19 @@ function getCurrentTime() {
   new DataView(buffer).setUint8(4, zone);
   
   return buffer;
+}
+
+function moveLog(event)
+{
+	const clickedFieldset = event.currentTarget.closest('fieldset');
+	const logFieldset = document.getElementById('log-fieldset');
+
+      // 5. Move the log fieldset to be immediately after the clicked fieldset
+      if (clickedFieldset) {
+        // The .after() method automatically removes the element
+        // from its old position and inserts it in the new one.
+        clickedFieldset.after(logFieldset);
+      }
 }
 
 </script>
